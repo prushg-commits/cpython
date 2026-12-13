@@ -12,6 +12,7 @@ import stat
 import sys
 import types
 import unittest
+from unittest import mock
 
 from test.support.import_helper import make_legacy_pyc
 
@@ -30,6 +31,18 @@ class SimpleTest:
         self.name = 'spam'
         self.filepath = os.path.join('ham', self.name + '.py')
         self.loader = self.machinery.SourceFileLoader(self.name, self.filepath)
+
+
+    @unittest.skipUnless(os.name == 'posix', 'requires POSIX')
+    def test_set_data_preserves_root_directory(self):
+        # gh-163610: Preserve absolute paths when creating
+        # missing cache directories.
+        path = '/missing_root_163610/cache/spam.pyc'
+        with mock.patch('posix.mkdir',
+                        side_effect=PermissionError) as mkdir:
+            self.loader.set_data(path, b'bytecode')
+        mkdir.assert_called_once_with('/missing_root_163610')
+
 
     def test_get_filename_API(self):
         # If fullname is not set then assume self.path is desired.

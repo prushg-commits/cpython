@@ -142,6 +142,8 @@ def _path_split(path):
     i = max(path.rfind(p) for p in path_separators)
     if i < 0:
         return '', path
+    if i == 0:
+        return path[:1], path[1:]
     return path[:i], path[i + 1:]
 
 
